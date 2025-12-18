@@ -1,4 +1,8 @@
 set(CMAKE_CXX_STANDARD 20)
 
-add_library(itmoloops_lib lib.cpp)
-target_include_directories(itmoloops_lib PUBLIC .)
+add_subdirectory(parser)
+add_subdirectory(wavTools)
+add_subdirectory(render)
+add_subdirectory(instruments)
+add_subdirectory(effects)
+add_subdirectory(filetools)

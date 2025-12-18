@@ -1,3 +1,3 @@
 add_executable(itmoloops main.cpp)
 
-target_link_libraries(itmoloops PRIVATE itmoloops_lib)
+target_link_libraries(itmoloops effects parser wavtools pattern_expander instruments)
