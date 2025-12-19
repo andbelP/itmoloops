@@ -6,11 +6,11 @@
 double Sampler::CalculateSamplePos(double current_note_time, double speed){
     double position = sample_rate_ * current_note_time * speed;
 
-    if(!has_loop && position >= sample_data_.size()){
+    if(!has_loop_ && position >= sample_data_.size()){
         return -1.0;
     }
 
-    if(!has_loop){
+    if(!has_loop_){
         return position;
     }
 

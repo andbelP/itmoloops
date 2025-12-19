@@ -13,7 +13,7 @@ class Sampler : public Instrument {
     int sample_rate_;
 
     std::pair<int, int> loop_;
-    bool has_loop;
+    bool has_loop_;
 
     double CalculateSamplePos(double current_note_time, double speed);
 
@@ -26,7 +26,7 @@ class Sampler : public Instrument {
           sample_rate_(sample_rate),
           sample_data_(data),
           loop_({loop_start, loop_end}),
-          has_loop(loop_.first != -1) {}
+          has_loop_(loop_.first != -1) {}
 
     double GenerateSample(double current_note_time, double frequency,
                           double duration, double velocity) override;

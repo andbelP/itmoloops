@@ -1,8 +1,16 @@
 
+#include <cstring>
+#include <string>
+#include <fstream>
+#include <memory>
+#include <cstdint>
+
+
 #include "wav_tools.hpp"
+#include "../errors/result.hpp"
+#include "../errors/status.hpp"
 #include "wav_file.hpp"
 #include "../filetools/file_tools.hpp"
-#include <cstring>
 
 
 #define RETURN_STAT_IF_ERROR(RESPONSE){\
