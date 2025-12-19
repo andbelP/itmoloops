@@ -4,6 +4,7 @@
 #include "pattern_expander.hpp"
 
 #include "../errors/result.hpp"
+#include "../errors/error.hpp"
 #include "../parser/parser.hpp"
 
 Result<std::vector<Note>> PatternExpander::ExpandPatterns(

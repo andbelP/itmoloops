@@ -7,6 +7,7 @@
 #include <vector>
 #include <utility>
 #include <string>
+#include <ios>
 
 #include "../errors/result.hpp"
 #include "../errors/error.hpp"

@@ -16,6 +16,7 @@
 #include "sine.hpp"
 #include "square.hpp"
 #include "triangle.hpp"
+#include "instrument.hpp"
 
 #define RETURN_STAT_IF_ERROR(RESPONSE)         \
     {                                          \
