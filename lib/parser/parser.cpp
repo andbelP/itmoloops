@@ -87,7 +87,7 @@ Status Parser::ParseFile(const std::string& filename) {
 
     std::string line;
     while (std::getline(file, line)) {
-        switch (state) {
+        switch (state_) {
             case (ParsingState::kParsingGlobal): {
                 Status status = ParseGlobalLine(line);
                 CHECK_STATUS(status);
@@ -138,7 +138,7 @@ Status Parser::ParseWaitingBPMLine(std::string& line) {
                       "First line must be bpm <int>");
     }
     bpm_ = stoi(values[1]);
-    state = ParsingState::kParsingGlobal;
+    state_ = ParsingState::kParsingGlobal;
     return {};
 }
 
@@ -163,9 +163,9 @@ Status Parser::ParseGlobalLine(std::string& line) {
         ss >> instrument_type;
         CHECK_STREAM(ss);
 
-        curr_instr_parse.name = instrument_name;
-        curr_instr_parse.type = instrument_type;
-        state = ParsingState::kParsingInstrument;
+        curr_instr_parse_.name = instrument_name;
+        curr_instr_parse_.type = instrument_type;
+        state_ = ParsingState::kParsingInstrument;
     } else if (command_type == "pattern") {
         std::string pattern_name;
         ss >> pattern_name;
@@ -177,9 +177,9 @@ Status Parser::ParseGlobalLine(std::string& line) {
 
         int resolution_num = stoi(resolution);
 
-        curr_patt_parse.resolution = resolution_num;
-        curr_patt_parse.name = '@' + pattern_name;
-        state = ParsingState::kParsingPattern;
+        curr_patt_parse_.resolution = resolution_num;
+        curr_patt_parse_.name = '@' + pattern_name;
+        state_ = ParsingState::kParsingPattern;
     } else {
         return Status(ErrorType::kInputFileError, "Invalid file format");
     }
@@ -196,11 +196,11 @@ Status Parser::ParseInstrumentLine(std::string& line) {
     }
 
     if (line == "end") {
-        raw_instruments_.push_back(curr_instr_parse);
-        state = ParsingState::kParsingGlobal;
+        raw_instruments_.push_back(curr_instr_parse_);
+        state_ = ParsingState::kParsingGlobal;
 
-        curr_instr_parse.params.clear();
-        curr_instr_parse.effects.clear();
+        curr_instr_parse_.params.clear();
+        curr_instr_parse_.effects.clear();
         return {};
     }
 
@@ -227,7 +227,7 @@ Status Parser::ParseInstrumentLine(std::string& line) {
         return key_value.error;
     }
 
-    curr_instr_parse.params.push_back(key_value.value);
+    curr_instr_parse_.params.push_back(key_value.value);
 
     return {};
 }
@@ -241,10 +241,10 @@ Status Parser::ParsePatternLine(std::string& line) {
     }
 
     if (line == "end") {
-        raw_patterns_.push_back(curr_patt_parse);
-        state = ParsingState::kParsingGlobal;
+        raw_patterns_.push_back(curr_patt_parse_);
+        state_ = ParsingState::kParsingGlobal;
 
-        curr_patt_parse.commands.clear();
+        curr_patt_parse_.commands.clear();
         return {};
     }
 
@@ -255,7 +255,7 @@ Status Parser::ParsePatternLine(std::string& line) {
         pattern.pattern_call.pattern_name = values[1];
         pattern.pattern_call.start_units = stoll(values[0]);
 
-        curr_patt_parse.commands.push_back(pattern);
+        curr_patt_parse_.commands.push_back(pattern);
     } else if (values.size() == 5) {
         NotePatternLine note;
         note.type = NotePatternLine::Type::kNote;
@@ -266,7 +266,7 @@ Status Parser::ParsePatternLine(std::string& line) {
         note.note.duration_units = stoll(values[3]);
         note.note.velocity = stoi(values[4]);
 
-        curr_patt_parse.commands.push_back(note);
+        curr_patt_parse_.commands.push_back(note);
     } else {
         return Status(ErrorType::kInputFileError,
                       "Invalid count of parameters in note/pattern");
