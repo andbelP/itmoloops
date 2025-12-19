@@ -35,7 +35,6 @@ Status WriteUInt64(const uint64_t& num_to_write, std::fstream& file_to_write) {
     return Status();
 }
 
-
 Result<uint64_t> ReadUInt64(std::fstream& file_to_read) {
     if (!file_to_read.is_open()) {
         return Result<uint64_t>(ErrorType::kFileSystemError,
@@ -54,9 +53,6 @@ Result<uint64_t> ReadUInt64(std::fstream& file_to_read) {
     }
     return Result(std::move(result));
 }
-
-
-
 
 Status WriteUInt32(const uint32_t& num_to_write, std::fstream& file_to_write) {
     if (!file_to_write.is_open()) {
@@ -79,7 +75,6 @@ Status WriteUInt32(const uint32_t& num_to_write, std::fstream& file_to_write) {
     return Status();
 }
 
-
 Result<uint32_t> ReadUInt32(std::fstream& file_to_read) {
     if (!file_to_read.is_open()) {
         return Result<uint32_t>(ErrorType::kFileSystemError,
@@ -98,9 +93,6 @@ Result<uint32_t> ReadUInt32(std::fstream& file_to_read) {
     }
     return Result(std::move(result));
 }
-
-
-
 
 Status WriteUInt16(const uint16_t& num_to_write, std::fstream& file_to_write) {
     if (!file_to_write.is_open()) {
@@ -123,7 +115,6 @@ Status WriteUInt16(const uint16_t& num_to_write, std::fstream& file_to_write) {
     return Status();
 }
 
-
 Result<uint16_t> ReadUInt16(std::fstream& file_to_read) {
     if (!file_to_read.is_open()) {
         return Result<uint16_t>(ErrorType::kFileSystemError,
@@ -143,9 +134,6 @@ Result<uint16_t> ReadUInt16(std::fstream& file_to_read) {
     return Result(std::move(result));
 }
 
-
-
-
 Status WriteUInt8(const uint8_t& num, std::fstream& file_to_write) {
     if (!file_to_write.is_open()) {
         return Status(ErrorType::kFileSystemError,
@@ -160,7 +148,6 @@ Status WriteUInt8(const uint8_t& num, std::fstream& file_to_write) {
     }
     return Status();
 }
-
 
 Result<uint8_t> ReadUInt8(std::fstream& file_to_read) {
     if (!file_to_read.is_open()) {

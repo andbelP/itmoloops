@@ -2,7 +2,7 @@
 
 #include <string>
 
-enum class ErrorType{
+enum class ErrorType {
     kOk = 0,
     kFileSystemError = 1,
     kReadBeforeGetDataWav = 2,
@@ -13,14 +13,13 @@ enum class ErrorType{
     kInvalidNotesFile = 7
 };
 
-struct Error{
+struct Error {
     std::string message;
     ErrorType error_type;
 
-    Error() : error_type(ErrorType::kOk){};
-    Error(ErrorType _error, std::string _message) : error_type(_error), message(_message){};
+    Error() : error_type(ErrorType::kOk) {};
+    Error(ErrorType _error, std::string _message)
+        : error_type(_error), message(_message) {};
 
-    bool Ok() const{
-        return error_type == ErrorType::kOk;
-    }
+    bool Ok() const { return error_type == ErrorType::kOk; }
 };

@@ -2,13 +2,13 @@
 
 #include <cstdint>
 #include <string>
-#include <vector>
 #include <unordered_map>
+#include <vector>
 
-#include "../errors/status.hpp"
 #include "../errors/result.hpp"
+#include "../errors/status.hpp"
 
-struct RawNote{
+struct RawNote {
     uint64_t start_units;
     std::string instrument_name;
     std::string pitch;
@@ -16,72 +16,65 @@ struct RawNote{
     int velocity;
 };
 
-struct RawPatternCall{
+struct RawPatternCall {
     uint64_t start_units;
     std::string pattern_name;
 };
 
-struct RawEffect{
+struct RawEffect {
     std::string type;
     std::vector<std::pair<std::string, std::string>> params;
 };
 
-struct NotePatternLine{
-    enum class Type{
-        kPattern,
-        kNote
-    };
+struct NotePatternLine {
+    enum class Type { kPattern, kNote };
 
     Type type;
     RawNote note;
-    RawPatternCall pattern_call; 
-
+    RawPatternCall pattern_call;
 };
 
-struct RawPattern{
+struct RawPattern {
     std::string name;
     int resolution;
     std::vector<NotePatternLine> commands;
 };
 
-struct RawInstrument{
+struct RawInstrument {
     std::string name;
     std::string type;
     std::vector<std::pair<std::string, std::string>> params;
     std::vector<RawEffect> effects;
 };
 
-
 class Parser {
-private:
-
-    enum class ParsingState{
+   private:
+    enum class ParsingState {
         kWaitingBPM,
         kParsingInstrument,
         kParsingPattern,
         kParsingGlobal
     };
 
-    ParsingState state=ParsingState::kWaitingBPM;
+    ParsingState state = ParsingState::kWaitingBPM;
 
     RawInstrument curr_instr_parse;
     RawPattern curr_patt_parse;
-
-    // static Result<std::unordered_map<std::string, double>> GetNotes(std::string filename);
 
     Status ParseGlobalLine(std::string& line);
     Status ParseInstrumentLine(std::string& line);
     Status ParsePatternLine(std::string& line);
     Status ParseWaitingBPMLine(std::string& line);
 
-
     int bpm_;
     std::vector<RawInstrument> raw_instruments_;
     std::vector<RawPattern> raw_patterns_;
 
-public:
+   public:
     Status ParseFile(const std::string& filename);
     double GetBpm() const { return bpm_; }
-    const std::vector<RawInstrument>& GetInstruments() const {return raw_instruments_; };
-    const std::vector<RawPattern>& GetPatterns() const {return raw_patterns_; }
+    const std::vector<RawInstrument>& GetInstruments() const {
+        return raw_instruments_;
+    };
+    const std::vector<RawPattern>& GetPatterns() const { return raw_patterns_; }
 };

@@ -2,16 +2,17 @@
 
 #include <string>
 #include <utility>
+
 #include "error.hpp"
 
-template<typename T>
+template <typename T>
 struct Result {
-    T value;  
+    T value;
     Error error;
 
-    Result(T&& _value) : value(std::move(_value)){}
-    Result(const Error& _error) : error(_error){}
-    Result(Error&& _error) : error(_error){}
+    Result(T&& _value) : value(std::move(_value)) {}
+    Result(const Error& _error) : error(_error) {}
+    Result(Error&& _error) : error(_error) {}
 
     Result(ErrorType error_type, std::string message)
         : value(), error(error_type, std::move(message)) {}

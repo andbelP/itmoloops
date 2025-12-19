@@ -1,107 +1,101 @@
+#include "parser.hpp"
+
 #include <fstream>
 #include <sstream>
-
-#include "parser.hpp"
 #include <string>
 
-namespace{
+namespace {
 
-
-    void DeleteComments(std::string& line){
-        if(!line.empty() && line[0]=='#'){
-            line.clear();
-        }
-        size_t pos = line.find(" #");
-        if(pos != std::string::npos){
-            line.erase(pos);
-        }
+void DeleteComments(std::string& line) {
+    if (!line.empty() && line[0] == '#') {
+        line.clear();
     }
-
-
-    void Trim(std::string& line){
-        size_t pos = line.find_last_not_of(" \t");
-        if(pos!=std::string::npos){
-            line.erase(pos+1);
-        }
-        else{
-            line.clear();
-        }
-
-        pos = line.find_first_not_of(" \t");
-        if(pos!=std::string::npos){
-            line.erase(0,pos);
-        }
-        else{
-            line.clear();
-        }
-    }
-
-
-    Result<std::pair<std::string, std::string>> GetParam(const std::string& line){
-        size_t pos = line.find('=');
-        if(pos == std::string::npos){
-            return Result<std::pair<std::string, std::string>>(ErrorType::kInputFileError, "Can-t get instrument parameter");
-        }
-
-        std::string key = line.substr(0,pos);
-        std::string value = line.substr(pos + 1);
-
-        return Result<std::pair<std::string, std::string>>({key, value});
-    }
-
-
-    std::vector<std::string> SplitLine(const std::string& line, char delimiter = ' ') {
-        std::vector<std::string> words;
-        size_t start = line.find_first_not_of(delimiter, 0);
-        size_t end = line.find(delimiter, start);
-        
-        while (start != std::string::npos) {
-            words.push_back(line.substr(start, end - start));
-            start = line.find_first_not_of(delimiter, end);
-            end = line.find(delimiter, start);
-        }
-        
-        return words;
+    size_t pos = line.find(" #");
+    if (pos != std::string::npos) {
+        line.erase(pos);
     }
 }
 
+void Trim(std::string& line) {
+    size_t pos = line.find_last_not_of(" \t");
+    if (pos != std::string::npos) {
+        line.erase(pos + 1);
+    } else {
+        line.clear();
+    }
 
-#define CHECK_STATUS(STATUS){\
-    do{\
-        if(!STATUS.Ok()){\
-            return STATUS;\
-        }\
-    }while(0);\
+    pos = line.find_first_not_of(" \t");
+    if (pos != std::string::npos) {
+        line.erase(0, pos);
+    } else {
+        line.clear();
+    }
 }
 
+Result<std::pair<std::string, std::string>> GetParam(const std::string& line) {
+    size_t pos = line.find('=');
+    if (pos == std::string::npos) {
+        return Result<std::pair<std::string, std::string>>(
+            ErrorType::kInputFileError, "Can-t get instrument parameter");
+    }
 
-Status Parser::ParseFile(const std::string& filename){
+    std::string key = line.substr(0, pos);
+    std::string value = line.substr(pos + 1);
 
+    return Result<std::pair<std::string, std::string>>({key, value});
+}
+
+std::vector<std::string> SplitLine(const std::string& line,
+                                   char delimiter = ' ') {
+    std::vector<std::string> words;
+    size_t start = line.find_first_not_of(delimiter, 0);
+    size_t end = line.find(delimiter, start);
+
+    while (start != std::string::npos) {
+        words.push_back(line.substr(start, end - start));
+        start = line.find_first_not_of(delimiter, end);
+        end = line.find(delimiter, start);
+    }
+
+    return words;
+}
+}  // namespace
+
+#define CHECK_STATUS(STATUS)    \
+    {                           \
+        do {                    \
+            if (!STATUS.Ok()) { \
+                return STATUS;  \
+            }                   \
+        } while (0);            \
+    }
+
+Status Parser::ParseFile(const std::string& filename) {
     std::fstream file;
     file.open(filename, std::ios::in);
-    if(!file.is_open()){
+    if (!file.is_open()) {
         return Status(ErrorType::kFileSystemError, "Can't open the file");
     }
 
     std::string line;
-    while(std::getline(file, line)){
-        switch(state){
-            case(ParsingState::kParsingGlobal): {
+    while (std::getline(file, line)) {
+        switch (state) {
+            case (ParsingState::kParsingGlobal): {
                 Status status = ParseGlobalLine(line);
                 CHECK_STATUS(status);
                 break;
             }
-            case(ParsingState::kParsingInstrument): {
+            case (ParsingState::kParsingInstrument): {
                 Status status = ParseInstrumentLine(line);
                 CHECK_STATUS(status);
                 break;
             }
-            case(ParsingState::kParsingPattern): {
+            case (ParsingState::kParsingPattern): {
                 Status status = ParsePatternLine(line);
                 CHECK_STATUS(status);
                 break;
             }
-            case(ParsingState::kWaitingBPM): {
+            case (ParsingState::kWaitingBPM): {
                 Status status = ParseWaitingBPMLine(line);
                 CHECK_STATUS(status);
             }
@@ -110,38 +104,40 @@ Status Parser::ParseFile(const std::string& filename){
     return {};
 }
 
+#define CHECK_STREAM(STREAM)                              \
+    {                                                     \
+        do {                                              \
+            if (STREAM.fail()) {                          \
+                return Status(ErrorType::kInputFileError, \
+                              "Invalid file format");     \
+            }                                             \
+        } while (0);                                      \
+    }
 
-#define CHECK_STREAM(STREAM){\
-    do{\
-        if(STREAM.fail()){\
-            return Status(ErrorType::kInputFileError, "Invalid file format");\
-        }\
-    }while(0);\
-}
-
-Status Parser::ParseWaitingBPMLine(std::string& line){
+Status Parser::ParseWaitingBPMLine(std::string& line) {
     DeleteComments(line);
     Trim(line);
 
-    if(line.empty()){
+    if (line.empty()) {
         return {};
     }
     auto values = SplitLine(line);
-    if(values.size() != 2){
+    if (values.size() != 2) {
         return Status(ErrorType::kInputFileError, "Invalid bpm line");
     }
-    if(values[0]!="bpm"){
-        return Status(ErrorType::kInputFileError, "First line must be bpm <int>");
+    if (values[0] != "bpm") {
+        return Status(ErrorType::kInputFileError,
+                      "First line must be bpm <int>");
     }
     bpm_ = stoi(values[1]);
     state = ParsingState::kParsingGlobal;
     return {};
 }
 
-Status Parser::ParseGlobalLine(std::string& line){
+Status Parser::ParseGlobalLine(std::string& line) {
     DeleteComments(line);
     Trim(line);
-    if(line.empty()){
+    if (line.empty()) {
         return {};
     }
 
@@ -150,7 +146,7 @@ Status Parser::ParseGlobalLine(std::string& line){
     ss >> command_type;
     CHECK_STREAM(ss);
 
-    if(command_type == "instrument"){
+    if (command_type == "instrument") {
         std::string instrument_name;
         ss >> instrument_name;
         CHECK_STREAM(ss);
@@ -159,44 +155,39 @@ Status Parser::ParseGlobalLine(std::string& line){
         ss >> instrument_type;
         CHECK_STREAM(ss);
 
-        curr_instr_parse.name=instrument_name;
-        curr_instr_parse.type=instrument_type;
+        curr_instr_parse.name = instrument_name;
+        curr_instr_parse.type = instrument_type;
         state = ParsingState::kParsingInstrument;
-    }
-    else if(command_type == "pattern"){
+    } else if (command_type == "pattern") {
         std::string pattern_name;
         ss >> pattern_name;
         CHECK_STREAM(ss);
 
         std::string resolution;
-        ss>> resolution >> resolution;
+        ss >> resolution >> resolution;
         CHECK_STREAM(ss);
 
         int resolution_num = stoi(resolution);
 
-        curr_patt_parse.resolution=resolution_num;
-        curr_patt_parse.name='@' + pattern_name;
+        curr_patt_parse.resolution = resolution_num;
+        curr_patt_parse.name = '@' + pattern_name;
         state = ParsingState::kParsingPattern;
-    }
-    else{
+    } else {
         return Status(ErrorType::kInputFileError, "Invalid file format");
     }
-    
 
     return {};
-    
-
 }
 
-Status Parser::ParseInstrumentLine(std::string& line){
+Status Parser::ParseInstrumentLine(std::string& line) {
     DeleteComments(line);
     Trim(line);
 
-    if(line.empty()){
+    if (line.empty()) {
         return {};
     }
 
-    if(line == "end"){
+    if (line == "end") {
         raw_instruments_.push_back(curr_instr_parse);
         state = ParsingState::kParsingGlobal;
 
@@ -206,15 +197,16 @@ Status Parser::ParseInstrumentLine(std::string& line){
     }
 
     auto values = SplitLine(line);
-    if(values[0]=="effect"){
+    if (values[0] == "effect") {
         RawEffect effect;
-        if(values.size()<2){
-            return Status(ErrorType::kInputFileError, "Not enough arguments for effect");
+        if (values.size() < 2) {
+            return Status(ErrorType::kInputFileError,
+                          "Not enough arguments for effect");
         }
-        effect.type=values[1];
-        for(int i = 2; i < values.size(); i++){
+        effect.type = values[1];
+        for (int i = 2; i < values.size(); i++) {
             Result result = GetParam(values[i]);
-            if(!result.Ok()){
+            if (!result.Ok()) {
                 return result.error;
             }
 
@@ -222,10 +214,8 @@ Status Parser::ParseInstrumentLine(std::string& line){
         }
     }
 
-    
-
     Result KeyValue = GetParam(line);
-    if(!KeyValue.Ok()){
+    if (!KeyValue.Ok()) {
         return KeyValue.error;
     }
 
@@ -234,15 +224,15 @@ Status Parser::ParseInstrumentLine(std::string& line){
     return {};
 }
 
-Status Parser::ParsePatternLine(std::string& line){
+Status Parser::ParsePatternLine(std::string& line) {
     DeleteComments(line);
     Trim(line);
 
-    if(line.empty()){
+    if (line.empty()) {
         return {};
     }
 
-    if(line == "end"){
+    if (line == "end") {
         raw_patterns_.push_back(curr_patt_parse);
         state = ParsingState::kParsingGlobal;
 
@@ -250,17 +240,15 @@ Status Parser::ParsePatternLine(std::string& line){
         return {};
     }
 
-
     auto values = SplitLine(line);
-    if(values.size() == 2){
+    if (values.size() == 2) {
         NotePatternLine pattern;
         pattern.type = NotePatternLine::Type::kPattern;
-        pattern.pattern_call.pattern_name=values[1];
-        pattern.pattern_call.start_units=stoll(values[0]);
+        pattern.pattern_call.pattern_name = values[1];
+        pattern.pattern_call.start_units = stoll(values[0]);
 
         curr_patt_parse.commands.push_back(pattern);
-    }
-    else if(values.size() == 5){
+    } else if (values.size() == 5) {
         NotePatternLine note;
         note.type = NotePatternLine::Type::kNote;
 
@@ -271,11 +259,10 @@ Status Parser::ParsePatternLine(std::string& line){
         note.note.velocity = stoi(values[4]);
 
         curr_patt_parse.commands.push_back(note);
-    }
-    else{
-        return Status(ErrorType::kInputFileError, "Invalid count of parameters in note/pattern");
+    } else {
+        return Status(ErrorType::kInputFileError,
+                      "Invalid count of parameters in note/pattern");
     }
 
     return {};
-
 }

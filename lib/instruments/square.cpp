@@ -1,8 +1,10 @@
-#include <cmath>
 #include "square.hpp"
 
-double Square::GenerateSample(double current_note_time, double frequency, double duration, double velocity) {
-    if(current_note_time < 0 || current_note_time >= duration + release_){
+#include <cmath>
+
+double Square::GenerateSample(double current_note_time, double frequency,
+                              double duration, double velocity) {
+    if (current_note_time < 0 || current_note_time >= duration + release_) {
         return 0.0;
     }
 
