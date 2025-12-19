@@ -1,8 +1,10 @@
 #include <vector>
+#include <utility>
 
 #include "pattern_expander.hpp"
 
 #include "../errors/result.hpp"
+#include "../parser/parser.hpp"
 
 Result<std::vector<Note>> PatternExpander::ExpandPatterns(
     const std::vector<RawPattern>& raw_patterns) {
