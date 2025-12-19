@@ -1,7 +1,7 @@
 #include <cmath>
 #include <vector>
-#include <cstdint>
 #include <numbers>
+#include <cstddef>
 
 #include "tremolo.hpp"
 #include "../errors/status.hpp"

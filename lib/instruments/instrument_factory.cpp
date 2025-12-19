@@ -2,11 +2,15 @@
 #include <memory>
 #include <vector>
 #include <string>
+#include <unordered_map>
 
 #include "instrument_factory.hpp"
 
 #include "../effects/effect_factory.hpp"
 #include "../wavTools/wav_tools.hpp"
+#include "../errors/result.hpp"
+#include "../errors/error.hpp"
+#include "../parser/parser.hpp"
 
 #include "sampler.hpp"
 #include "sine.hpp"
