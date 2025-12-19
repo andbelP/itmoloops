@@ -4,10 +4,12 @@
 #include <cstdint>
 #include <cstring>
 #include <fstream>
-#include <memory>
+#include <vector>
+#include <utility>
 #include <string>
 
 #include "../errors/result.hpp"
+#include "../errors/error.hpp"
 #include "../errors/status.hpp"
 #include "../filetools/file_tools.hpp"
 #include "wav_file.hpp"

@@ -1,9 +1,17 @@
-
+#include <utility>
+#include <memory>
+#include <vector>
+#include <string>
 
 #include "instrument_factory.hpp"
 
 #include "../effects/effect_factory.hpp"
 #include "../wavTools/wav_tools.hpp"
+
+#include "sampler.hpp"
+#include "sine.hpp"
+#include "square.hpp"
+#include "triangle.hpp"
 
 #define RETURN_STAT_IF_ERROR(RESPONSE)         \
     {                                          \

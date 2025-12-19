@@ -11,7 +11,7 @@
 #include "tremolo.hpp"
 
 class EffectFactory {
-    static const int kDefaultSampleRate_;
+    static const int kDefaultSampleRate;
 
     static Result<std::unique_ptr<Effect>> CreateGain(RawEffect raw_effect);
     static Result<std::unique_ptr<Effect>> CreateTremolo(RawEffect raw_effect);

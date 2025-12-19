@@ -5,6 +5,7 @@
 #include <unordered_map>
 
 #include "../errors/result.hpp"
+#include "../errors/error.hpp"
 #include "../parser/parser.hpp"
 #include "instrument.hpp"
 #include "sampler.hpp"
