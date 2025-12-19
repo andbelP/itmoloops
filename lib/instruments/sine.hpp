@@ -4,7 +4,7 @@
 
 class Sine : public Instrument {
    private:
-    static constexpr double PI = 3.14159265358979323846;
+    static constexpr double kPi = 3.14159265358979323846;
 
    public:
     Sine(double attack, double release) : Instrument(attack, release) {}

@@ -211,7 +211,7 @@ Status Wav16Tools::ReadData(std::fstream& file, WavFile& wav_file) {
 
     WavHeader& header = wav_file.header_;
     std::vector<double>& data = wav_file.data_;
-    const int kBytesPerSample = 2;
+    constexpr int kBytesPerSample = 2;
     data.resize(header.data_chunk_size / kBytesPerSample);
 
     int ind = 0;

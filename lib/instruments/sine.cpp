@@ -8,7 +8,7 @@ double Sine::GenerateSample(double current_note_time, double frequency,
         return 0.0;
     }
 
-    double sample = sin(2 * PI * frequency * current_note_time);
+    double sample = sin(2 * kPi * frequency * current_note_time);
 
     return ApplyAttackRelease(current_note_time, velocity * sample, duration);
 }

@@ -1,5 +1,11 @@
 #include "echo.hpp"
 
+#include "../errors/status.hpp"
+
+#include <vector>
+#include <cstddef>
+
+
 Status Echo::ApplyEffect(std::vector<double>& buffer) {
     const size_t delay_samples = static_cast<size_t>(delay_ * sample_rate_);
 

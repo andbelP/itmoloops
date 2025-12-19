@@ -1,6 +1,7 @@
 #include <cstdint>
 #include <cstring>
 #include <fstream>
+#include <memory>
 
 #include "../errors/error.hpp"
 #include "../errors/result.hpp"
@@ -161,7 +162,7 @@ Result<uint8_t> ReadUInt8(std::fstream& file_to_read) {
         return Result<uint8_t>(ErrorType::kFileSystemError,
                                "ReadUInt8: error while reading number");
     }
-    return Result(static_cast<uint8_t>(buffer));
+    return Result(static_cast<uint8_t>(std::move(buffer)));
 }
 
 }  // namespace filetools

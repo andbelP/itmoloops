@@ -2,17 +2,27 @@
 #include <iostream>
 #include <memory>
 #include <unordered_map>
+#include <vector>
+#include <cstdint>
+#include <utility>
 
 #include "../lib/instruments/instrument.hpp"
 #include "../lib/instruments/instrument_factory.hpp"
+
 #include "../lib/parser/parser.hpp"
+
 #include "../lib/render/pattern_expander.hpp"
 #include "../lib/render/renderer.hpp"
+
 #include "../lib/wavTools/wav_tools.hpp"
+#include "../lib/wavTools/wav_file.hpp"
+
+#include "../lib/errors/status.hpp"
+#include "../lib/errors/result.hpp"
 
 constexpr int kDefaultSampleRate = 44100;
 
-WavFile CreateWavFromSamples(const std::vector<double>& samples) {
+WavFile CreateMonoWav16FromSamples(const std::vector<double>& samples) {
     WavFile wav{};
 
     wav.header_.riff_chunk[0] = 'R';
@@ -136,7 +146,7 @@ int main(int argc, char** argv) {
         return static_cast<int>(final_samples.error.error_type);
     }
 
-    auto samples = CreateWavFromSamples(final_samples.value);
+    auto samples = CreateMonoWav16FromSamples(final_samples.value);
 
     Wav16Tools::SaveFile(samples, argv[2]);
 

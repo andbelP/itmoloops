@@ -1,8 +1,16 @@
-#include "parser.hpp"
-
 #include <fstream>
 #include <sstream>
 #include <string>
+#include <vector>
+#include <cstddef>
+#include <utility>
+
+#include "parser.hpp"
+
+#include "../errors/result.hpp"
+#include "../errors/status.hpp"
+#include "../errors/error.hpp"
+
 
 namespace {
 
@@ -214,12 +222,12 @@ Status Parser::ParseInstrumentLine(std::string& line) {
         }
     }
 
-    Result KeyValue = GetParam(line);
-    if (!KeyValue.Ok()) {
-        return KeyValue.error;
+    Result key_value = GetParam(line);
+    if (!key_value.Ok()) {
+        return key_value.error;
     }
 
-    curr_instr_parse.params.push_back(KeyValue.value);
+    curr_instr_parse.params.push_back(key_value.value);
 
     return {};
 }

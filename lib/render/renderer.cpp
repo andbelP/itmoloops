@@ -1,15 +1,15 @@
-
-
 #include "renderer.hpp"
 
-#include <algorithm>
 #include <cmath>
 #include <memory>
 #include <string>
 #include <unordered_map>
 #include <vector>
+#include <cstddef>
+#include <utility>
 
 #include "../errors/result.hpp"
+#include "../errors/status.hpp"
 #include "../instruments/instrument.hpp"
 #include "pattern_expander.hpp"
 

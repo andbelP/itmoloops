@@ -56,10 +56,10 @@ class Parser {
         kParsingGlobal
     };
 
-    ParsingState state = ParsingState::kWaitingBPM;
+    ParsingState state_ = ParsingState::kWaitingBPM;
 
-    RawInstrument curr_instr_parse;
-    RawPattern curr_patt_parse;
+    RawInstrument curr_instr_parse_;
+    RawPattern curr_patt_parse_;
 
     Status ParseGlobalLine(std::string& line);
     Status ParseInstrumentLine(std::string& line);
