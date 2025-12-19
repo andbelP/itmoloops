@@ -45,13 +45,13 @@ public:
     virtual double GenerateSample(double current_note_time, double frequency, double duration, double velocity) = 0;
 
     Status AddEffect(std::unique_ptr<Effect> effect){
-        effects.push_back(std::move(effect));
+        effects_.push_back(std::move(effect));
 
         return {};
     }
 
     Status ApplyEffects(std::vector<double>& buffer){
-        for(auto& effect : effects){
+        for(auto& effect : effects_){
             Status status = effect ->ApplyEffect(buffer);
             if(!status.Ok()){
                 return status;
