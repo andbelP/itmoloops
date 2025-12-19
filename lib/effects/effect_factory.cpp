@@ -54,7 +54,7 @@ Result<std::string> ParseParameter(
 
 }  // namespace
 
-const int EffectFactory::kDefaultSampleRate_ = 44100;
+const int EffectFactory::kDefaultSampleRate = 44100;
 
 Result<std::unique_ptr<Effect>> EffectFactory::CreateEffect(
     RawEffect raw_effect) {
@@ -91,7 +91,7 @@ Result<std::unique_ptr<Effect>> EffectFactory::CreateEcho(
     double decay = stod(delay_str.value);
 
     return Result<std::unique_ptr<Effect>>(
-        std::make_unique<Echo>(delay, decay, kDefaultSampleRate_));
+        std::make_unique<Echo>(delay, decay, kDefaultSampleRate));
 }
 
 Result<std::unique_ptr<Effect>> EffectFactory::CreateTremolo(
@@ -105,5 +105,5 @@ Result<std::unique_ptr<Effect>> EffectFactory::CreateTremolo(
     double depth = stod(depth_str.value);
 
     return Result<std::unique_ptr<Effect>>(
-        std::make_unique<Tremolo>(freq, depth, kDefaultSampleRate_));
+        std::make_unique<Tremolo>(freq, depth, kDefaultSampleRate));
 }
