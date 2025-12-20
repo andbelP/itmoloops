@@ -13,7 +13,7 @@ class Instrument {
 
     std::vector<std::unique_ptr<Effect>> effects_;
 
-    double ApplyAttackRelease(double current_note_time, double amplitude,
+    virtual double ApplyAttackRelease(double current_note_time, double amplitude,
                               double duration) {
         if (current_note_time < 0) {
             return 0.0;

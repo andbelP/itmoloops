@@ -5,30 +5,25 @@
 
 #include "error.hpp"
 
-template <typename T>
+template<typename T>
 struct Result {
     T value;
     Error error;
+    
+    Result(T&& val) : value(std::move(val)), error() {}
+    
+    Result(Error err) :value(), error(std::move(err)) {}
+    
+    Result(ErrorType error_type, std::string message) 
+        : error(error_type, std::move(message)) {}
 
-    Result(T&& _value) : value(std::move(_value)) {}
-    Result(const Error& _error) : error(_error) {}
-    Result(Error&& _error) : error(_error) {}
-
-    Result(ErrorType error_type, std::string message)
-        : value(), error(error_type, std::move(message)) {}
-
-    Result& operator=(Result&& other) {
-        value = std::move(other.value);
-        error = std::move(other.error);
-        return *this;
-    }
-
-    ~Result() = default;
     Result(Result&& other) = default;
-
-    Result(const T&) = delete;
-    Result& operator=(const Result&) = delete;
+    Result& operator=(Result&& other) = default;
+    
     Result(const Result&) = delete;
-
+    Result& operator=(const Result&) = delete;
+    
     bool Ok() const { return error.Ok(); }
+    
+    ~Result() = default;
 };

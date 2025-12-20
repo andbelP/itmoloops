@@ -52,7 +52,7 @@ double Sampler::GenerateSample(double current_note_time, double frequency,
 
     double sample_value = sample_data_[index];
 
-    double amplitude = velocity / 100;
+    double amplitude = velocity;
 
     sample_value *= amplitude;
 

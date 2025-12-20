@@ -149,6 +149,4 @@ int main(int argc, char** argv) {
     auto samples = CreateMonoWav16FromSamples(final_samples.value);
 
     Wav16Tools::SaveFile(samples, argv[2]);
-
-    std::cout << 1;
 }

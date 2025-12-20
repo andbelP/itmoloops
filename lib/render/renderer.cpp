@@ -88,10 +88,13 @@ Status Renderer::RenderInstrumentTrack(std::vector<Note>& notes,
 Status Renderer::ApplyNormalize(std::vector<double>& buffer) {
     double max_amplitude = 0.0;
     for (auto& sample : buffer) {
-        auto y = std::abs(sample);
         if (std::abs(sample) > max_amplitude) {
             max_amplitude = std::abs(sample);
         }
+    }
+
+    if(std::abs(max_amplitude) <= 1){
+        return {};
     }
 
     if (max_amplitude == 0) {

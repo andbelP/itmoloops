@@ -206,6 +206,9 @@ Status Parser::ParseInstrumentLine(std::string& line) {
     }
 
     auto values = SplitLine(line);
+    if (values.empty()) {
+        return Status(ErrorType::kInputFileError, "Invalid instrument line");
+    }
     if (values[0] == "effect") {
         RawEffect effect;
         if (values.size() < 2) {
@@ -250,6 +253,7 @@ Status Parser::ParsePatternLine(std::string& line) {
     }
 
     auto values = SplitLine(line);
+    
     if (values.size() == 2) {
         NotePatternLine pattern;
         pattern.type = NotePatternLine::Type::kPattern;
