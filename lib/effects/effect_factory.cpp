@@ -87,7 +87,7 @@ Result<std::unique_ptr<Effect>> EffectFactory::CreateEcho(
 
     auto decay_str = ParseParameter("decay", raw_effect.params);
     RETURN_RES_IF_ERROR(decay_str, std::unique_ptr<Effect>);
-    double decay = stod(delay_str.value);
+    double decay = stod(decay_str.value);
 
     return Result<std::unique_ptr<Effect>>(
         std::make_unique<Echo>(delay, decay, default_sample_rate_));
