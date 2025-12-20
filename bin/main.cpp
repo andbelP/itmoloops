@@ -3,7 +3,6 @@
 #include <memory>
 #include <unordered_map>
 #include <vector>
-#include <cstdint>
 #include <utility>
 
 #include "../lib/instruments/instrument.hpp"
@@ -15,7 +14,6 @@
 #include "../lib/render/renderer.hpp"
 
 #include "../lib/wavTools/wav_tools.hpp"
-#include "../lib/wavTools/wav_file.hpp"
 
 #include "../lib/errors/status.hpp"
 #include "../lib/errors/result.hpp"
@@ -104,7 +102,7 @@ int main(int argc, char** argv) {
         return static_cast<int>(final_samples.error.error_type);
     }
 
-    auto samples = wav_tools.CreateMonoWav16FromSamples(final_samples.value);
+    auto final_wav_file = wav_tools.CreateMonoWav16FromSamples(final_samples.value);
 
-    wav_tools.SaveFile(samples, argv[2]);
+    wav_tools.SaveFile(final_wav_file, argv[2]);
 }

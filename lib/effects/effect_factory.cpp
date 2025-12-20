@@ -90,7 +90,7 @@ Result<std::unique_ptr<Effect>> EffectFactory::CreateEcho(
     double decay = stod(delay_str.value);
 
     return Result<std::unique_ptr<Effect>>(
-        std::make_unique<Echo>(delay, decay, kDefaultSampleRate));
+        std::make_unique<Echo>(delay, decay, default_sample_rate_));
 }
 
 Result<std::unique_ptr<Effect>> EffectFactory::CreateTremolo(
@@ -104,5 +104,5 @@ Result<std::unique_ptr<Effect>> EffectFactory::CreateTremolo(
     double depth = stod(depth_str.value);
 
     return Result<std::unique_ptr<Effect>>(
-        std::make_unique<Tremolo>(freq, depth, kDefaultSampleRate));
+        std::make_unique<Tremolo>(freq, depth, default_sample_rate_));
 }

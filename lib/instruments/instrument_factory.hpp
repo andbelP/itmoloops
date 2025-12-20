@@ -15,14 +15,14 @@
 
 class InstrumentFactory {
    public:
-    InstrumentFactory(int sample_rate) : kDefaultSampleRate(sample_rate){}
+    InstrumentFactory(int sample_rate) : default_sample_rate_(sample_rate){}
 
      Result<std::unique_ptr<Instrument>> Create(
         const RawInstrument& raw_instr,
         const std::unordered_map<std::string, double>& note_freqs);
 
    private:
-    const int kDefaultSampleRate;
+    const int default_sample_rate_;
     Result<std::unique_ptr<Instrument>> CreateSampler(
         const RawInstrument& raw_instr,
         const std::unordered_map<std::string, double>& note_freqs);
