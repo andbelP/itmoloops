@@ -22,50 +22,6 @@
 
 constexpr int kDefaultSampleRate = 44100;
 
-WavFile CreateMonoWav16FromSamples(const std::vector<double>& samples) {
-    WavFile wav{};
-
-    wav.header_.riff_chunk[0] = 'R';
-    wav.header_.riff_chunk[1] = 'I';
-    wav.header_.riff_chunk[2] = 'F';
-    wav.header_.riff_chunk[3] = 'F';
-
-    wav.header_.format[0] = 'W';
-    wav.header_.format[1] = 'A';
-    wav.header_.format[2] = 'V';
-    wav.header_.format[3] = 'E';
-
-    wav.header_.fmt_chunk[0] = 'f';
-    wav.header_.fmt_chunk[1] = 'm';
-    wav.header_.fmt_chunk[2] = 't';
-    wav.header_.fmt_chunk[3] = ' ';
-
-    wav.header_.fmt_chunk_size = 16;
-    wav.header_.audio_format = 1;
-    wav.header_.num_channels = 1;
-    wav.header_.sample_rate = kDefaultSampleRate;
-    wav.header_.bits_per_sample = 16;
-
-    wav.header_.block_align =
-        wav.header_.num_channels * wav.header_.bits_per_sample / 8;
-
-    wav.header_.byte_rate = wav.header_.sample_rate * wav.header_.block_align;
-
-    wav.header_.data_chunk[0] = 'd';
-    wav.header_.data_chunk[1] = 'a';
-    wav.header_.data_chunk[2] = 't';
-    wav.header_.data_chunk[3] = 'a';
-
-    wav.data_ = samples;
-
-    wav.header_.data_chunk_size =
-        static_cast<uint32_t>(wav.data_.size() * sizeof(int16_t));
-
-    wav.header_.riff_chunk_size = 36 + wav.header_.data_chunk_size;
-
-    return wav;
-}
-
 int main(int argc, char** argv) {
     if (argc != 3) {
         std::cerr << "Invalid count of arguments";
@@ -126,9 +82,10 @@ int main(int argc, char** argv) {
 
     std::unordered_map<std::string, std::unique_ptr<Instrument>> instruments;
 
+    InstrumentFactory instr_factory(kDefaultSampleRate);
     for (auto& instrument : raw_instruments) {
         auto instrument_result =
-            InstrumentFactory::Create(instrument, notes_freqs);
+            instr_factory.Create(instrument, notes_freqs);
         if (!instrument_result.Ok()) {
             std::cerr << instrument_result.error.message;
             return static_cast<int>(instrument_result.error.error_type);
@@ -138,6 +95,7 @@ int main(int argc, char** argv) {
     }
 
     Renderer renderer(kDefaultSampleRate);
+    Wav16Tools wav_tools(kDefaultSampleRate);
 
     Result<std::vector<double>> final_samples =
         renderer.Render(expanded_notes.value, instruments);
@@ -146,7 +104,7 @@ int main(int argc, char** argv) {
         return static_cast<int>(final_samples.error.error_type);
     }
 
-    auto samples = CreateMonoWav16FromSamples(final_samples.value);
+    auto samples = wav_tools.CreateMonoWav16FromSamples(final_samples.value);
 
-    Wav16Tools::SaveFile(samples, argv[2]);
+    wav_tools.SaveFile(samples, argv[2]);
 }

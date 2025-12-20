@@ -3,19 +3,26 @@
 #include "../errors/result.hpp"
 #include "wav_file.hpp"
 
+
 class Wav16Tools {
    public:
-    static Result<WavFile> ReadFile(const std::string& filename);
-    static Status SaveFile(const WavFile& file, std::string filename);
+    Wav16Tools(int sample_rate) : kDefaultSampleRate(sample_rate){}
+
+    Result<WavFile> ReadFile(const std::string& filename);
+    Status SaveFile(const WavFile& file, std::string filename);
+
+    WavFile CreateMonoWav16FromSamples(const std::vector<double>& samples);
 
    private:
-    static Status ReadRiffChunk(std::fstream& file, WavFile& wav_file);
-    static Status ReadFMTChunk(std::fstream& file, WavFile& wav_file);
-    static Status ReadDataChunkHeader(std::fstream& file, WavFile& wav_file);
+    const int kDefaultSampleRate;
 
-    static Status ReadHeader(std::fstream& file, WavFile& wav_file);
+    Status ReadRiffChunk(std::fstream& file, WavFile& wav_file);
+    Status ReadFMTChunk(std::fstream& file, WavFile& wav_file);
+    Status ReadDataChunkHeader(std::fstream& file, WavFile& wav_file);
 
-    static Status WriteHeader(std::fstream& file, WavFile& wav_file);
+    Status ReadHeader(std::fstream& file, WavFile& wav_file);
 
-    static Status ReadData(std::fstream& file, WavFile& wav_file);
+    Status WriteHeader(std::fstream& file, WavFile& wav_file);
+
+    Status ReadData(std::fstream& file, WavFile& wav_file);
 };

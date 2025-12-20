@@ -65,9 +65,9 @@ Result<std::unique_ptr<Instrument>> InstrumentFactory::Create(
         return Result<std::unique_ptr<Instrument>>(
             ErrorType::kInvalidInstrument, "Invalid instrument type");
     }
-
+    EffectFactory effect_fact(kDefaultSampleRate);
     for (auto& raw_effect : raw_instr.effects) {
-        auto effect_res = EffectFactory::CreateEffect(raw_effect);
+        auto effect_res = effect_fact.CreateEffect(raw_effect);
         RETURN_RES_IF_ERROR(effect_res, std::unique_ptr<Instrument>);
 
         instrument->AddEffect(std::move(effect_res.value));
@@ -141,7 +141,9 @@ Result<std::unique_ptr<Instrument>> InstrumentFactory::CreateSampler(
         release = 0;
     }
 
-    auto sample = Wav16Tools::ReadFile(sample_filename.value);
+    Wav16Tools wav_tools(kDefaultSampleRate);
+
+    auto sample = wav_tools.ReadFile(sample_filename.value);
     RETURN_RES_IF_ERROR(sample, std::unique_ptr<Instrument>);
 
     if (sample.value.header_.sample_rate != 44100) {

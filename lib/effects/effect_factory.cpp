@@ -54,7 +54,6 @@ Result<std::string> ParseParameter(
 
 }  // namespace
 
-const int EffectFactory::kDefaultSampleRate = 44100;
 
 Result<std::unique_ptr<Effect>> EffectFactory::CreateEffect(
     RawEffect raw_effect) {

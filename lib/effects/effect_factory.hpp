@@ -11,12 +11,14 @@
 #include "tremolo.hpp"
 
 class EffectFactory {
-    static const int kDefaultSampleRate;
+    const int kDefaultSampleRate;
 
-    static Result<std::unique_ptr<Effect>> CreateGain(RawEffect raw_effect);
-    static Result<std::unique_ptr<Effect>> CreateTremolo(RawEffect raw_effect);
-    static Result<std::unique_ptr<Effect>> CreateEcho(RawEffect raw_effect);
+    Result<std::unique_ptr<Effect>> CreateGain(RawEffect raw_effect);
+    Result<std::unique_ptr<Effect>> CreateTremolo(RawEffect raw_effect);
+    Result<std::unique_ptr<Effect>> CreateEcho(RawEffect raw_effect);
 
    public:
-    static Result<std::unique_ptr<Effect>> CreateEffect(RawEffect raw_effect);
+    EffectFactory(int sample_rate) : kDefaultSampleRate(sample_rate){}
+
+    Result<std::unique_ptr<Effect>> CreateEffect(RawEffect raw_effect);
 };

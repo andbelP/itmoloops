@@ -15,18 +15,21 @@
 
 class InstrumentFactory {
    public:
-    static Result<std::unique_ptr<Instrument>> Create(
+    InstrumentFactory(int sample_rate) : kDefaultSampleRate(sample_rate){}
+
+     Result<std::unique_ptr<Instrument>> Create(
         const RawInstrument& raw_instr,
         const std::unordered_map<std::string, double>& note_freqs);
 
    private:
-    static Result<std::unique_ptr<Instrument>> CreateSampler(
+    const int kDefaultSampleRate;
+    Result<std::unique_ptr<Instrument>> CreateSampler(
         const RawInstrument& raw_instr,
         const std::unordered_map<std::string, double>& note_freqs);
-    static Result<std::unique_ptr<Instrument>> CreateSquare(
+    Result<std::unique_ptr<Instrument>> CreateSquare(
         const RawInstrument& raw_instr);
-    static Result<std::unique_ptr<Instrument>> CreateSine(
+    Result<std::unique_ptr<Instrument>> CreateSine(
         const RawInstrument& raw_instr);
-    static Result<std::unique_ptr<Instrument>> CreateTriangle(
+    Result<std::unique_ptr<Instrument>> CreateTriangle(
         const RawInstrument& raw_instr);
 };
