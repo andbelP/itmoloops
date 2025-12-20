@@ -251,7 +251,7 @@ WavFile Wav16Tools::CreateMonoWav16FromSamples(const std::vector<double>& sample
     wav.header_.fmt_chunk_size = 16;
     wav.header_.audio_format = 1;
     wav.header_.num_channels = 1;
-    wav.header_.sample_rate = kDefaultSampleRate;
+    wav.header_.sample_rate = default_sample_rate_;
     wav.header_.bits_per_sample = 16;
 
     wav.header_.block_align =
