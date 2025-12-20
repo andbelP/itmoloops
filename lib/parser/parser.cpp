@@ -224,6 +224,7 @@ Status Parser::ParseInstrumentLine(std::string& line) {
 
             effect.params.push_back(result.value);
         }
+        curr_instr_parse_.effects.push_back(effect);
     }
 
     Result key_value = GetParam(line);
