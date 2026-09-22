@@ -1,30 +1,24 @@
-# Лабораторная работа 5
+# ITMO Loops
 
-ITMO Loops
-
-## Задача
-
-Реализовать программу, способную считывать текстовое описание композиции в формате **ITMO Loops** и генерировать по нему `.wav` файл.
+ITMO Loops is a command-line tool for music synthesis from a DSL score. It reads a text file in the **ITMO Loops** format and renders a `.wav` file.
 
 ```sh
 ./itmoloops score.txt music.wav
 ```
 
-Программа должна:
+Features:
 
-1. Прочитать файл с описанием композиции.
+1. Reads a score file.
+2. Builds an internal track model (instruments, effects, patterns, timing).
+3. Renders a mono audio signal and writes a valid WAV file at [sample rate](https://en.wikipedia.org/wiki/Sampling_(signal_processing)#Sampling_rate) 44.1 kHz and [bit depth](https://en.wikipedia.org/wiki/Audio_bit_depth) 16-bit.
 
-2. Построить внутреннюю модель трека (инструменты, эффекты, паттерны, временную структуру).
+## Format
 
-3. Сгенерировать одноканальный звуковой сигнал и записать корректный WAV-файл с [частотой дискретизации](https://en.wikipedia.org/wiki/Sampling_(signal_processing)#Sampling_rate) 44.1 kHz и [глубиной](https://en.wikipedia.org/wiki/Audio_bit_depth) 16 бит.
+Tracks are written in a dedicated [DSL](https://en.wikipedia.org/wiki/Domain-specific_language) designed for **ITMO Loops**.
 
-## Формат
+- The **ITMO Loops** format supports comments. Lines starting with `#` are comments to the end of the line.
 
-Треки заданы в [DSL](https://en.wikipedia.org/wiki/Domain-specific_language), специально разработанном для **ITMO Loops**.
-
-- Формат **ITMO Loops** может содержать комментарии. Комментарии начинаются с `#`, и продолжаются до конца строки.
-
-- Табуляция и перенос строк не влияют на содержание композиции.
+- Indentation and newlines do not affect the composition semantics.
 
 ```
 bpm 120
@@ -50,9 +44,9 @@ end
 ```
 [lick.webm](https://github.com/user-attachments/assets/7c95400a-e7a6-4870-9f5a-72cf58f91462)
 
-Вы можете найти больше примеров композиций в формате **ITMO Loops** в директории [examples/](./examples/). Используйте их для проверки работоспособности вашей программы.
+You can find more examples in [examples/](./examples/) to test and demonstrate the program.
 
-### Время и паттерны (`pattern`)
+### Time and Patterns (`pattern`)
 
 ```
 pattern pattern2 resolution 8
@@ -70,42 +64,42 @@ pattern main 1
 end
 ```
 
-Паттерн - это именованный блок команд. Паттерны позволяют удобно группировать повторяющиеся действия, по аналогии с функциями в C++. Команды в паттерне могут быть записаны в любом порядке, не обязательно хронологически.
+A pattern is a named block of commands. Patterns let you group repeated actions, similar to functions in C++. Commands inside a pattern may be written in any order, not necessarily chronological.
 
-При использовании паттерна (`@name`) он "вызывается" в указанное время. Паттерн может использоваться только после его объявления.
+Using a pattern (`@name`) schedules its contents to play at the specified time. A pattern can be used only after it is defined.
 
-Паттерн с именем `main` - это основной паттерн композиции. С него начинатеся воспроизведение. Длина композиции автоматически определяется по концу самой последней ноты в этом паттерне.
+The pattern named `main` is the entry point of the composition. Playback starts from it. The total length is determined by the end of the last note within this pattern.
 
-Время измеряется в юнитах. Юнит - это фиксированная дробь от одной доли (beat):
+Time is measured in units. A unit is a fixed fraction of a beat:
 
 - `1 beat` = `60 seconds` / `bpm`
 - `1 unit` = `1 beat` / `resolution`
 
-Параметр `resolution` задаётся в объявлении паттерна и определяет, на сколько частей делится одна доля.
+The `resolution` parameter is set in the pattern declaration and defines how many parts one beat is divided into.
 
-Параметр `bpm` задаётся глоблально, один раз в начале файла.
+The `bpm` parameter is global and should be set once at the top of the file.
 
-Длительность паттерна и время между нотами в нём фиксированы. При использовании паттерна в разных местах, меняется только его относительное начало.
+Pattern duration and note spacing inside it are fixed. When using the same pattern in different places, only its relative start time changes.
 
-### Ноты
+### Notes
 
-Ноты задают, когда и что должен сыграть инструмент. Они имеют следующий формат записи:
+Notes specify when and what an instrument should play. The format is:
 
 ```
 <start> <instrument> <pitch> <duration> <velocity>
 ```
 
-| Часть        | Пример       | Описание        |
-|--------------|--------------|-----------------|
-| `start`      | `00`         | Момент начала ноты в юнитах.  |
-| `instrument` | `sax`        | Инструмент, на котором будет играться нота. |
-| `pitch`      | `C5`         | Высота ноты. |
-| `duration`   | `2`          | Продолжительность ноты в юнитах. |
-| `velocity`   | `50`         | Относительная громкость ноты от 0 до 100. |
+| Field       | Example     | Description |
+|-------------|-------------|-------------|
+| `start`     | `00`        | Note start time in units. |
+| `instrument`| `sax`       | Instrument name to play on. |
+| `pitch`     | `C5`        | Note pitch. |
+| `duration`  | `2`         | Note duration in units. |
+| `velocity`  | `50`        | Relative loudness from 0 to 100. |
 
-Каждая нота формирует отдельный звуковой сигнал инструмента. Если инструменту даны несколько накладывающихся нот, они звучат одновременно как независимые голоса.
+Each note produces a separate instrument voice. Overlapping notes on the same instrument are polyphonic and play simultaneously as independent voices.
 
-### Инструменты (`instrument`)
+### Instruments (`instrument`)
 
 ```
 instrument <name> <type>
@@ -114,144 +108,144 @@ instrument <name> <type>
 end
 ```
 
-| Часть        | Пример          | Описание        |
-|--------------|-----------------|-----------------|
-| `name`       | `my_cool_piano` | Название. |
-| `type`       | `sampler`       | Тип (перечислпены ниже). |
-| `params...`  |                 | Список пар формата `<ключ>=<значение>`. Доступные ключи зависят от типа инструмента. |
-| `effects...` |                 | Список [эффектов](#эффекты). |
+| Field       | Example          | Description |
+|-------------|------------------|-------------|
+| `name`      | `my_cool_piano`  | Instrument name. |
+| `type`      | `sampler`        | Type (listed below). |
+| `params...` |                  | Key-value pairs `<key>=<value>`. Available keys depend on the instrument type. |
+| `effects...`|                  | List of [effects](#effects). |
 
-Все инструменты имеют [Attack-Release](https://en.wikipedia.org/wiki/Envelope_(music)#ADSR) кривую (без Decay и Sustain), за которую отвечают параметры `attack` и `release`. По умолчанию, они равны `0`.
+All instruments have an [Attack-Release](https://en.wikipedia.org/wiki/Envelope_(music)#ADSR) envelope (without Decay and Sustain) controlled by `attack` and `release`. By default they are `0`.
 
-Также все инструменты поддерживает полифонию: они могут играть несколько нот в один момент времени.
+All instruments support polyphony: they can play multiple notes at the same time.
 
-Вам необходимо реализовать 4 инструмента:
+Supported instruments (4):
 
 #### 1. `sampler`
 
-Загружает файл в формате WAV, и проигрывает его с нужной высотой при помощи ускорения/замедления.
+Loads a WAV file and plays it at target pitch by speeding up or slowing down.
 
-| Параметр  | Пример       | Описание        |
-|-----------|--------------|-----------------|
-| `sample`  | `./bass.wav` | Путь до файла |
-| `root`    | `C5`         | Корневая нота (нота, которой соответствует оригинальный звук в файле). |
-| `loop`    | `1233,6735`  | Начало и конец части, которую нужно зациклить. Указана в сэмплах. Может отсутствовать. |
-| `attack`  | `0.05`       | Длительность Attack в секундах. |
-| `release` | `0.1`        | Длительность Release в секундах. |
+| Param    | Example       | Description |
+|----------|---------------|-------------|
+| `sample` | `./bass.wav`  | Path to file. |
+| `root`   | `C5`          | Root note (the pitch of the original recording). |
+| `loop`   | `1233,6735`   | Start and end of the loop region in samples. Optional. |
+| `attack` | `0.05`        | Attack time in seconds. |
+| `release`| `0.1`         | Release time in seconds. |
 
-> Для изменения высоты звука, его нужно ресэмплировать. Коэффицент ресэмплирования равен отношению частот целевой и корневой ноты.
+> To change pitch, resample the audio. The resampling ratio equals the frequency ratio between target and root notes.
 >
-> Например, отношение частот для нот `C6` и `C5` равно 2 (октаве).
+> For example, the ratio for `C6` to `C5` is 2 (one octave).
 >
-> Скорость воспроизведения и высота обратно пропорциональны. Если проигрывать только каждый второй сэмпл звука, он станет в два раза короче, и будет звучать на октаву выше.
+> Playback speed and pitch are proportional: if you play every second sample, the sound becomes twice shorter and one octave higher.
 
-Проигрывание ограничено длительностью ноты. Если нота заканчивается раньше, чем файл - воспроизведение обрывается.
+Playback is limited by the note duration. If a note ends before the file does, playback stops.
 
-Сэмплер может иметь циклическую часть (`loop`), при котором часть сэмпла будет повторяться.
-В таком случае, сначала один раз проиграется `[0; loop_start)`, затем будет повторяться `[loop_start; loop_end]`.
-Если параметр `loop` не указан, файл проигрывается от начала до конца один раз.
+The sampler can have a loop region (`loop`) where a part of the sample repeats.
+In that case, `[0; loop_start)` plays once, then `[loop_start; loop_end]` is repeated.
+If `loop` is not provided, the file is played once from start to end.
 
 #### 2. `square`
 
-[Осциллятор](https://en.wikibooks.org/wiki/Sound_Synthesis_Theory/Oscillators_and_Wavetables) с формой "квадрат".
+A [wave oscillator](https://en.wikibooks.org/wiki/Sound_Synthesis_Theory/Oscillators_and_Wavetables) with a square waveform.
 
 ![](https://github.com/user-attachments/assets/75056162-059f-420f-aaa0-2167e30f501f)
 
-| Параметр  | Пример     | Описание        |
-|-----------|------------|-----------------|
-| `duty`    | `50`       | [Duty cycle](https://en.wikipedia.org/wiki/Duty_cycle), число от 0 до 100. |
-| `attack`  | `0.05`     | Длительность Attack в секундах. |
-| `release` | `0.1`      | Длительность Release в секундах. |
+| Param   | Example  | Description |
+|---------|----------|-------------|
+| `duty`  | `50`     | [Duty cycle](https://en.wikipedia.org/wiki/Duty_cycle), 0..100. |
+| `attack`| `0.05`   | Attack time in seconds. |
+| `release`| `0.1`   | Release time in seconds. |
 
 #### 3. `sine`, `triangle`
 
-Осцилляторы с формой синусоиды и треугольника.
+Oscillators with sine and triangle waveforms.
 
 ![](https://github.com/user-attachments/assets/c575870f-f1af-4d25-bd37-1f8d1dc9aede)
 
-| Параметр  | Пример     | Описание        |
-|-----------|------------|-----------------|
-| `attack`  | `0.05`     | Длительность Attack в секундах. |
-| `release` | `0.1`      | Длительность Release в секундах. |
+| Param    | Example  | Description |
+|----------|----------|-------------|
+| `attack` | `0.05`   | Attack time in seconds. |
+| `release`| `0.1`    | Release time in seconds. |
 
-### Эффекты
+### Effects
 
-Эффекты объявляются в блоке инструмента и имеют следующий синтаксис:
+Effects are declared inside an instrument block using:
 
 ```
 effect <type> <params...>
 ```
 
-Они применяются к каждому инструменту отдельно, после суммирования сигналов всех его голосов (нот).
-На один инструмент может быть наложено несколько эффектов одновременно - тогда они будут применяться последовательно в порядке объявления.
+Effects are applied per-instrument after summing all of its voices (notes).
+An instrument can have multiple effects at once; they are applied in the declared order.
 
-Вам необходимо реализовать 3 эффекта:
+Supported effects (3):
 
 #### 1. `gain`
 
-Изменение громкости. Умножает сигнал на коэффициент.
+Adjusts loudness by multiplying the signal:
 
 ```
 y(t) = gain * x(t)
 ```
 
-| Параметр | Пример | Описание        |
-|----------|--------|-----------------|
-| `gain`   | `0.4`  | Коэфициент изменения сигнала. |
+| Param | Example | Description |
+|-------|---------|-------------|
+| `gain`| `0.4`   | Gain factor. |
 
 #### 2. `echo`
 
-[Эхо](https://ptolemy.berkeley.edu/eecs20/week7/echo.html). Повторяет сигнал с задержкой и затуханием.
+[Echo](https://ptolemy.berkeley.edu/eecs20/week7/echo.html) repeats the signal with delay and decay:
 
 ```
 y(t) = x(t) + decay * x(t - delay)
 ```
 
-| Параметр | Пример | Описание        |
-|----------|--------|-----------------|
-| `delay`  | `0.4`  | Задержка перед повторением сигнала. Указана в секундах. |
-| `decay`  | `0.2`  | Коэффициент затухания. `0.1` => сигнал будет тише в 10 раз. |
+| Param  | Example | Description |
+|--------|---------|-------------|
+| `delay`| `0.4`   | Delay before the repeat, seconds. |
+| `decay`| `0.2`   | Decay factor. `0.1` => the echo is 10x quieter. |
 
 #### 3. `tremolo`
 
-Модуляция громкости по времени. Периодически делает звук тише/громче, изменяя амплитуду сигнала по синусоидальному закону.
+Amplitude modulation over time. Periodically makes the sound quieter/louder using a sinusoidal law:
 
 ```
 y(t) = x(t) * (1 - depth + depth * sin(2 * pi * freq * t))
 ```
 
-| Параметр | Пример | Описание        |
-|----------|--------|-----------------|
-| `freq`   | `100`  | Частота модуляции. |
-| `depth`  | `0.5`  | Коэффицент изменения сигнала. |
+| Param | Example | Description |
+|-------|---------|-------------|
+| `freq`| `100`   | Modulation frequency. |
+| `depth`| `0.5`  | Modulation depth. |
 
-## Немного теории про звук
+## A Bit of Audio Theory
 
-- **Звук** - это изменяющийся во времени сигнал. В цифровом виде он представлен последовательностью чисел, каждое из которых показывает амплитуду в определённый момент времени. Частота определяет высоту звука. Амплитуда определяет громкость.
+- Sound is a time-varying signal. Digitally it is a sequence of numbers, each describing amplitude at a specific time. Frequency defines pitch. Amplitude defines loudness.
 
-- **Ноты** - это частоты. Для вашего удобства, в корне репозитория прикреплён [файл](./notes.txt), содержащий названия нот и частоты, соответствующие им.
+- Notes are frequencies. For convenience, see [notes.txt](./notes.txt) in the repo root mapping note names to frequencies.
 
-- **Инструмент** - функция, которая генерирует звуковой сигнал из потока нот во времени.
+- An instrument is a function that generates an audio signal from a stream of notes over time.
 
-- **Эффект** - функция, которая преобразует звуковой сигнал.
+- An effect is a function that transforms an audio signal.
 
-В нашей лабораторной пайплайн рендеринга выглядит следующим образом:
+The project’s rendering pipeline:
 
 ```
-Ноты -> Инструмент -> Звук -> Эффект1 -> Эффект2 -> ... }
-Ноты -> Инструмент -> Звук -> Эффект1 -> Эффект2 -> ... } Финальный звук
-Ноты -> Инструмент -> Звук -> Эффект1 -> Эффект2 -> ... }
+Notes -> Instrument -> Audio -> Effect1 -> Effect2 -> ... }
+Notes -> Instrument -> Audio -> Effect1 -> Effect2 -> ... } Final mix
+Notes -> Instrument -> Audio -> Effect1 -> Effect2 -> ... }
 ```
 
-## NB
+## Notes
 
-- В WAV, звук может быть закодирован разными способами и с разной частотой дискретизации. Вам достаточно реализовать чтение и запись WAV файла в моно, 44.1kHz, 16-bit.
+- WAV can encode audio in various ways and at various sample rates. This project targets mono 44.1 kHz 16-bit read/write.
 
-- Ваша реализация должна быть расширяемой и легко поддерживать добавление новых инструметов и эффектов.
+- The architecture is extensible and supports adding new instruments and effects.
 
-- Подумайте, как правильно разделить отвественности и этапы генерации.
+- Responsibilities are separated into components: DSL parsing, timing model, voice generation, effects processing, and WAV export.
 
-## Материалы
+## References
 
 1. [Digital Audio - Wikipedia](https://en.wikipedia.org/wiki/Digital_audio)
 
@@ -266,25 +260,3 @@ y(t) = x(t) * (1 - depth + depth * sin(2 * pi * freq * t))
 5. [What is Sampling? - YouTube, Berkley Online](https://youtu.be/sDnw4FFTb6Q)
 
 6. [Factory method pattern - Wikipedia](https://en.wikipedia.org/wiki/Factory_method_pattern)
-
-## Теормин
-
-1. ООП. Абстракция и Инкапсуляция
-2. Классы. Специальные методы
-3. Классы. Перегрузки операторов
-4. ООП. Наследование
-5. ООП. Полиморфизм
-6. RAII
-7. Виртуальные функции
-
-## Deadline
-
-| deadline | date | coeff | branch |
-|----------|-----------------|-------|------------|
-| 0 | 15.12.25 23:59 | 1.0 | deadline_0 |
-| 1 | 22.12.25 23:59 | 0.8 | deadline_1 |
-| 2 | 31.12.25 23:59 | 0.65 | deadline_2 |
-| 3 | 07.01.26 00:00 | 0.5 | deadline_3 |
-
-Максимальное количество баллов - 12
-
